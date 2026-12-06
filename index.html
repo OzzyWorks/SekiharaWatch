@@ -119,6 +119,8 @@ function drawChart(){ const cv=$('chart'),ctx=cv.getContext('2d'); ctx.clearRect
  ctx.strokeStyle='#2c2c33'; for(let i=0;i<=4;i++){ const y=pad.t+H*i/4; ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+W,y);ctx.stroke(); ctx.fillText(Math.round(max-(max-min)*i/4).toLocaleString(),5,y+5) }
  ctx.strokeStyle='#e8e8e8'; ctx.lineWidth=2; ctx.beginPath(); p.forEach((pt,i)=> i?ctx.lineTo(X(i),Y(pt.close)):ctx.moveTo(X(i),Y(pt.close))); ctx.stroke(); ctx.lineWidth=1;
  ctx.fillText(p[0].date,pad.l,cv.height-10); ctx.fillText(p[p.length-1].date,pad.l+W-90,cv.height-10);
+ ctx.strokeStyle='#3a3a44'; ctx.fillStyle='#9a9aa3'; let prevMonth='';
+ for(let i=0;i<p.length;i++){ const mo=p[i].date.slice(0,7); if(mo===prevMonth) continue; prevMonth=mo; const x=X(i); ctx.beginPath();ctx.moveTo(x,pad.t+H);ctx.lineTo(x,pad.t+H+6);ctx.stroke(); const [yy,mm]=mo.split('-'); const label=(mm==='01')?yy+'年1月':Number(mm)+'月'; const tw=ctx.measureText(label).width; ctx.fillText(label,Math.min(Math.max(x-tw/2,pad.l),pad.l+W-tw),cv.height-22); }
  for(const s of all){ const idx=p.findIndex(x=>x.date>=s.date); if(idx<0) continue; const x=X(idx),y=Y(p[idx].close); ctx.fillStyle=markerColor(s); ctx.beginPath();ctx.arc(x,y,s.sample?7:9,0,7);ctx.fill(); ctx.strokeStyle='#000';ctx.stroke(); markers.push({x,y,s}); }
 }
 $('chart').addEventListener('click',e=>{ const r=$('chart').getBoundingClientRect(); const x=(e.clientX-r.left)*($('chart').width/r.width), y=(e.clientY-r.top)*($('chart').height/r.height); const m=markers.find(m=>Math.hypot(m.x-x,m.y-y)<16); if(m) showDetail(m.s); });
