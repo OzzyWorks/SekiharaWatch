@@ -43,7 +43,7 @@ a{color:var(--blue)} .muted{color:var(--muted)} .up{color:var(--green)} .down{co
 <section><h2>ダッシュボード</h2><div class="cards" id="stats"></div>
 <p id="priceInfo" class="muted">株価：データ未取得</p></section>
 
-<section><h2>キオクシア（285A）株価チャート＋発言マーカー</h2>
+<section><h2>キオクシア（285A）株価チャート＋発言マーカー（2026年1月〜）</h2>
 <canvas id="chart" width="1000" height="420"></canvas>
 <p class="legend">マーカー:<span class="dot" style="background:#00c853"></span>買い・強気<span class="dot" style="background:#ff5252"></span>売り・弱気<span class="dot" style="background:#fdd835"></span>警戒・暴落懸念<span class="dot" style="background:#42a5f5"></span>見通し変更・転換　※マーカー／発言をクリックで詳細</p>
 <div id="detail"><p class="muted">発言を選択すると詳細・発言後の株価推移を表示します。</p></div>
@@ -110,7 +110,7 @@ function renderAll(){ renderStats(); renderPrice(); drawChart(); renderList(); r
 function renderStats(){ const s=computeStats(all); const cards=[['登録済み発言件数',s.total],['判定済み予測件数',s.judged],['予測的中率',s.hit_rate===null?'未集計':s.hit_rate.toFixed(1)+'%'],['強気発言件数',s.bullish],['弱気発言件数',s.bearish],['買い場発言件数',s.buy_calls],['損切り・下落予想件数',s.cut_or_bearish_calls],['見通し修正・訂正件数',s.revisions]];
  $('stats').innerHTML=cards.map(([k,v])=>`<div class="card"><small>${k}</small><b>${v}</b></div>`).join(''); }
 function renderPrice(){ const p=pricesData.prices||[]; if(!p.length){ $('priceInfo').textContent='株価：データ未取得（data/prices.json が空です。scripts/fetch_prices.py で取得できます）'; return } const last=p[p.length-1]; $('priceInfo').innerHTML=`最新株価：<b>${last.close.toLocaleString()}円</b>（${esc(last.date)} 終値）／取得元：${esc(pricesData.source||'')}／更新：${esc(pricesData.updated_at||'不明')}／${esc(pricesData.adjusted||'')}`; }
-function drawChart(){ const cv=$('chart'),ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height); markers=[]; const p=pricesData.prices||[];
+function drawChart(){ const cv=$('chart'),ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height); markers=[]; const p=(pricesData.prices||[]).filter(x=>x.date>='2026-01-01');
  ctx.fillStyle='#9a9aa3'; ctx.font='16px sans-serif';
  if(!p.length){ ctx.fillText('株価データ未取得 — チャートはデータ取得後に表示されます',30,60); return }
  const pad={l:70,r:20,t:20,b:40}, W=cv.width-pad.l-pad.r, H=cv.height-pad.t-pad.b;
