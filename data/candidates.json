@@ -1,0 +1,70 @@
+{
+  "note": "自動収集の候補。未確認のままでは発言DBに登録しない。",
+  "candidates": [
+    {
+      "video_id": "B4EJQRgvTjQ",
+      "date": "2026-11-08",
+      "media": "YouTube",
+      "title": "株価大暴落【ついに来た絶好の買い場】市場の過剰反応である理由を解説",
+      "url": "https://www.youtube.com/watch?v=B4EJQRgvTjQ",
+      "status": "未確認",
+      "note": "市場全体への「絶好の買い場」発言（字幕確認済み：00:00:42「今回の暴落も例外なく絶好の買い場になると考えています」）。キオクシア個別の発言か要確認のため候補止まり。"
+    },
+    {
+      "video_id": "QxEaCcDg5Zg",
+      "date": "2026-11-29",
+      "media": "YouTube",
+      "title": "株価反発！底打ちなるか【乱高下必至】今後の展望を解説",
+      "url": "https://www.youtube.com/watch?v=QxEaCcDg5Zg",
+      "status": "未確認",
+      "note": "RSSで検出。キオクシアへの言及内容は未確認。"
+    },
+    {
+      "video_id": "aaFrNn4us84",
+      "date": "2026-08-30",
+      "media": "YouTube",
+      "title": "NVIDIA超絶決算【キオクシア暴落】半導体株の市況・展望を解説",
+      "url": "https://www.youtube.com/watch?v=aaFrNn4us84",
+      "status": "未確認",
+      "note": "チャンネル動画一覧で検出。字幕未確認。"
+    },
+    {
+      "platform": "X",
+      "account": "@sekihara_d",
+      "status": "未確認",
+      "note": "X投稿はAPI制限のため自動取得していない。キオクシア関連の「買い場」「損切り」等の投稿はURLを手動登録して検証する。"
+    },
+    {
+      "title": "キオクシア急騰！2.2兆円の自社株買いで【需給が激変】今後の展望を解説",
+      "url": "https://www.youtube.com/watch?v=6NFwekd3Tt0",
+      "published": "2026-12-06T02:00:12+00:00",
+      "media": "YouTube",
+      "ticker": "285A",
+      "status": "未確認"
+    },
+    {
+      "title": "キオクシア暴落【年内厳しい】株価復調には時間を要する理由を解説",
+      "url": "https://www.youtube.com/watch?v=ILsSOxS1Mrw",
+      "published": "2026-10-18T02:15:01+00:00",
+      "media": "YouTube",
+      "ticker": "285A",
+      "status": "未確認"
+    },
+    {
+      "title": "キオクシア急落【まだ続く】メモリー株が上がらない理由を解説",
+      "url": "https://www.youtube.com/watch?v=Ad4d4s8AssA",
+      "published": "2026-10-11T03:00:33+00:00",
+      "media": "YouTube",
+      "ticker": "285A",
+      "status": "未確認"
+    },
+    {
+      "title": "銀行株が絶好のチャンス【キオクシアも急騰】理由と展望を解説",
+      "url": "https://www.youtube.com/watch?v=6aU4BJ_vnMQ",
+      "published": "2026-09-06T02:15:35+00:00",
+      "media": "YouTube",
+      "ticker": "285A",
+      "status": "未確認"
+    }
+  ]
+}
