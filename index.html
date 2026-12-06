@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEKIHARA WATCH — 関原大輔・投資予測検証プロジェクト</title>
+<style>
+:root{--bg:#0b0b0d;--panel:#16161a;--panel2:#1f1f24;--text:#e8e8e8;--muted:#9a9aa3;--line:#2c2c33;--green:#00c853;--red:#ff5252;--yellow:#fdd835;--blue:#42a5f5;--accent:#c9a227}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:16px;line-height:1.6}
+header{padding:20px 16px 10px;border-bottom:3px solid var(--accent);background:#111}
+h1{margin:0;font-size:clamp(26px,6vw,44px);letter-spacing:.08em}h1 span{color:var(--accent)}
+.sub{font-size:clamp(15px,4vw,20px);color:#ddd;margin:4px 0}
+.disclaimer{font-size:13px;color:var(--muted);max-width:900px}
+main{max-width:1100px;margin:0 auto;padding:14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 16px}
+h2{margin:0 0 12px;font-size:20px;border-left:5px solid var(--accent);padding-left:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center}
+.card b{display:block;font-size:28px}.card small{color:var(--muted)}
+canvas{width:100%;height:auto;background:#0e0e11;border:1px solid var(--line);border-radius:8px;touch-action:manipulation}
+.legend{font-size:13px;color:var(--muted)} .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:7px;text-align:left;vertical-align:top}
+input,select,textarea{width:100%;background:#0e0e11;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:9px;margin:4px 0 10px;font-size:16px}
+label{font-size:13px;color:var(--muted)}button{background:var(--accent);color:#111;border:0;border-radius:6px;padding:10px 16px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.subbtn{background:#333;color:#eee}button.danger{background:#7a1f1f;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0;cursor:pointer}
+.sample{border:2px dashed var(--yellow)!important;background:#2a2610!important}
+.badge{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;background:#333;margin-right:5px}
+.badge.sampleb{background:var(--yellow);color:#111;font-weight:700}
+a{color:var(--blue)} .muted{color:var(--muted)} .up{color:var(--green)} .down{color:var(--red)}
+.kv{font-size:14px}.humor{background:#14120a}
+@media(max-width:600px){th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>SEKIHARA <span>WATCH</span></h1>
+<p class="sub">「発言は記録され、株価は嘘をつかない。」</p>
+<p class="disclaimer">免責：本サイトは公開された発言と株価データを照合する監査目的の記録です。株価データの正確性には限界があり（取得元の遅延・調整・欠損等）、発言の解釈にも限界があります。原文とAI要約は分離して表示します。人物への侮辱・人格攻撃・根拠のない不正の断定は行いません。評価は公開したルールに基づきます。</p>
+</header>
+<main>
+<section><h2>ダッシュボード</h2><div class="cards" id="stats"></div>
+<p id="priceInfo" class="muted">株価：データ未取得</p></section>
+
+<section><h2>キオクシア（285A）株価チャート＋発言マーカー</h2>
+<canvas id="chart" width="1000" height="420"></canvas>
+<p class="legend">マーカー:<span class="dot" style="background:#00c853"></span>買い・強気<span class="dot" style="background:#ff5252"></span>売り・弱気<span class="dot" style="background:#fdd835"></span>警戒・暴落懸念<span class="dot" style="background:#42a5f5"></span>見通し変更・転換　※マーカー／発言をクリックで詳細</p>
+<div id="detail"><p class="muted">発言を選択すると詳細・発言後の株価推移を表示します。</p></div>
+</section>
+
+<section><h2>発言データベース</h2>
+<div class="grid"><div><label>検索（原文・要約）</label><input id="q" placeholder="キーワード"></div>
+<div><label>分類フィルタ</label><select id="fSent"><option value="">すべて</option><option>強気</option><option>弱気</option><option>中立</option></select></div>
+<div><label>媒体</label><select id="fMedia"><option value="">すべて</option><option>YouTube</option><option>X</option><option>その他</option></select></div></div>
+<div id="list"></div>
+</section>
+
+<section><h2>矛盾・転換候補検出</h2><p class="muted">同一銘柄の連続発言で方向が反転した候補を、原文抜粋とURL付きで表示します。本人の意図・心理は断定しません。「過去発言に触れていない」ことと「意図的に隠した」ことは同一視しません。</p><div id="contradictions"></div></section>
+
+<section class="humor"><h2>ユーモア枠（実データ集計のみ）</h2><div id="humor"></div></section>
+
+<section><h2>手動登録（管理）— この端末の localStorage に保存</h2>
+<form id="form">
+<input type="hidden" id="fid">
+<div class="grid">
+<div><label>発言日 *</label><input id="fdate" type="date" required></div>
+<div><label>媒体</label><select id="fmedia"><option>YouTube</option><option>X</option><option>その他</option></select></div>
+<div><label>対象銘柄</label><input id="ftickername" value="キオクシアホールディングス"><input id="fticker" value="285A"></div>
+</div>
+<label>URL</label><input id="furl" type="url" placeholder="https://...">
+<label>動画タイムスタンプ</label><input id="fts" placeholder="例 12:34">
+<label>原文 *（改変しないこと）</label><textarea id="fquote" rows="3" required></textarea>
+<p id="suggest" class="muted">分類候補：原文を入力すると自動表示します</p>
+<div class="grid">
+<div><label>分類</label><select id="fsent"><option>強気</option><option>弱気</option><option>中立</option></select></div>
+<div><label>判断</label><select id="faction"><option>買い</option><option>売り</option><option>保有</option><option>損切り</option><option>警戒</option><option>見通し変更</option><option>その他</option></select></div>
+<div><label>予測期間</label><select id="fhorizon"><option>不明</option><option>短期</option><option>中期</option><option>長期</option></select></div>
+<div><label>検証状況</label><select id="fver"><option>未判定</option><option>判定済み</option><option>判定不能</option></select></div>
+</div>
+<label>価格目標（任意・明示されている場合のみ）</label><input id="ftarget" type="number" step="any">
+<label>根拠（発言内で示された理由）</label><textarea id="frationale" rows="2"></textarea>
+<label>AI要約（原文とは別欄）</label><textarea id="fsummary" rows="2"></textarea>
+<button type="submit">保存する</button><button type="button" class="subbtn" id="clearForm">入力クリア</button>
+</form>
+<p><button class="subbtn" id="exportBtn">JSONエクスポート</button><button class="subbtn" id="importBtn">JSONインポート</button><input type="file" id="importFile" accept=".json" style="display:none"></p>
+<h3>変更履歴（localStorage）</h3><div id="historyLog" class="kv"></div>
+</section>
+
+<section><h2>評価ルール（要約）</h2><p class="kv">的中率は「判定可能」な予測だけを分母にします。予測期間が明示されていない発言は的中／不的中を断定せず、参考指標として +1／+5／+20営業日の騰落率を表示します。曖昧な発言は「判定不能」とします。ルールの全文は README を参照してください。株価取得元・更新日時はチャート上部に表示します。</p></section>
+</main>
+<footer style="padding:16px;color:#888;font-size:13px;text-align:center">SEKIHARA WATCH — 発言は記録され、株価は嘘をつかない。</footer>
+
+<script type="module">
+import { computeStats, performanceAfter, classifyText, detectContradictions, markerColor } from './js/logic.mjs';
+const LS='sekihara_user_statements_v1', LH='sekihara_history_v1';
+let base=[], pricesData={prices:[],source:'',updated_at:null}, user=[], all=[], selected=null, markers=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function loadUser(){ try{user=JSON.parse(localStorage.getItem(LS)||'[]')}catch{user=[]} }
+function saveUser(){ localStorage.setItem(LS,JSON.stringify(user)) }
+function logHist(action,item){ const h=JSON.parse(localStorage.getItem(LH)||'[]'); h.unshift({at:new Date().toISOString(),action,id:item.id,date:item.date,quote:(item.quote_original||'').slice(0,80)}); localStorage.setItem(LH,JSON.stringify(h.slice(0,100))); renderHist(); }
+function renderHist(){ const h=JSON.parse(localStorage.getItem(LH)||'[]'); $('historyLog').innerHTML=h.length?h.map(x=>`<div>${esc(x.at)} — ${esc(x.action)} / ${esc(x.id)} / ${esc(x.quote)}</div>`).join(''):'<span class="muted">履歴なし</span>'; }
+async function loadData(){
+  try{ const r=await fetch('data/statements.json'); base=(await r.json()).statements||[] }catch(e){ base=[] }
+  try{ const r=await fetch('data/prices.json'); pricesData=await r.json() }catch(e){ pricesData={prices:[]} }
+  loadUser(); all=[...base,...user].sort((a,b)=>(a.date||'').localeCompare(b.date||'')); renderAll();
+}
+function renderAll(){ renderStats(); renderPrice(); drawChart(); renderList(); renderContradictions(); renderHumor(); renderHist(); }
+function renderStats(){ const s=computeStats(all); const cards=[['登録済み発言件数',s.total],['判定済み予測件数',s.judged],['予測的中率',s.hit_rate===null?'未集計':s.hit_rate.toFixed(1)+'%'],['強気発言件数',s.bullish],['弱気発言件数',s.bearish],['買い場発言件数',s.buy_calls],['損切り・下落予想件数',s.cut_or_bearish_calls],['見通し修正・訂正件数',s.revisions]];
+ $('stats').innerHTML=cards.map(([k,v])=>`<div class="card"><small>${k}</small><b>${v}</b></div>`).join(''); }
+function renderPrice(){ const p=pricesData.prices||[]; if(!p.length){ $('priceInfo').textContent='株価：データ未取得（data/prices.json が空です。scripts/fetch_prices.py で取得できます）'; return } const last=p[p.length-1]; $('priceInfo').innerHTML=`最新株価：<b>${last.close.toLocaleString()}円</b>（${esc(last.date)} 終値）／取得元：${esc(pricesData.source||'')}／更新：${esc(pricesData.updated_at||'不明')}／${esc(pricesData.adjusted||'')}`; }
+function drawChart(){ const cv=$('chart'),ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height); markers=[]; const p=pricesData.prices||[];
+ ctx.fillStyle='#9a9aa3'; ctx.font='16px sans-serif';
+ if(!p.length){ ctx.fillText('株価データ未取得 — チャートはデータ取得後に表示されます',30,60); return }
+ const pad={l:70,r:20,t:20,b:40}, W=cv.width-pad.l-pad.r, H=cv.height-pad.t-pad.b;
+ const closes=p.map(x=>x.close), min=Math.min(...closes)*0.98, max=Math.max(...closes)*1.02;
+ const X=i=>pad.l+W*(i/(p.length-1||1)), Y=v=>pad.t+H*(1-(v-min)/(max-min||1));
+ ctx.strokeStyle='#2c2c33'; for(let i=0;i<=4;i++){ const y=pad.t+H*i/4; ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+W,y);ctx.stroke(); ctx.fillText(Math.round(max-(max-min)*i/4).toLocaleString(),5,y+5) }
+ ctx.strokeStyle='#e8e8e8'; ctx.lineWidth=2; ctx.beginPath(); p.forEach((pt,i)=> i?ctx.lineTo(X(i),Y(pt.close)):ctx.moveTo(X(i),Y(pt.close))); ctx.stroke(); ctx.lineWidth=1;
+ ctx.fillText(p[0].date,pad.l,cv.height-10); ctx.fillText(p[p.length-1].date,pad.l+W-90,cv.height-10);
+ for(const s of all){ const idx=p.findIndex(x=>x.date>=s.date); if(idx<0) continue; const x=X(idx),y=Y(p[idx].close); ctx.fillStyle=markerColor(s); ctx.beginPath();ctx.arc(x,y,s.sample?7:9,0,7);ctx.fill(); ctx.strokeStyle='#000';ctx.stroke(); markers.push({x,y,s}); }
+}
+$('chart').addEventListener('click',e=>{ const r=$('chart').getBoundingClientRect(); const x=(e.clientX-r.left)*($('chart').width/r.width), y=(e.clientY-r.top)*($('chart').height/r.height); const m=markers.find(m=>Math.hypot(m.x-x,m.y-y)<16); if(m) showDetail(m.s); });
+function pct(v){ if(v===null||v===undefined) return '—'; return `<span class="${v>=0?'up':'down'}">${v>=0?'+':''}${v.toFixed(2)}%</span>` }
+function showDetail(s){ selected=s; const perf=performanceAfter(pricesData.prices||[],s.date);
+ let perfHtml='<p class="muted">株価データ未取得のため照合できません。</p>';
+ if(perf){ perfHtml=`<table><tr><th>当日終値</th><th>+1営業日</th><th>+5営業日</th><th>+20営業日</th><th>期間内最大上昇率</th><th>期間内最大下落率</th></tr><tr><td>${perf.base_close.toLocaleString()}円<br><small>${esc(perf.base_date)}</small></td><td>${pct(perf.horizons[1]?.pct)}</td><td>${pct(perf.horizons[5]?.pct)}</td><td>${pct(perf.horizons[20]?.pct)}</td><td>${pct(perf.max_gain_pct)}</td><td>${pct(perf.max_drawdown_pct)}</td></tr></table><p class="muted">※営業日ベース（prices.json の取引日のみで計算）。予測期間が明示されていない場合は参考指標であり、的中／不的中の断定ではありません。</p>` }
+ $('detail').innerHTML=`<div class="item ${s.sample?'sample':''}">${s.sample?'<span class="badge sampleb">サンプル（実データではない）</span>':''}<h3>${esc(s.date)}｜${esc(s.ticker_name||'')}（${esc(s.ticker||'')}）｜${esc(s.sentiment||'')}／${esc(s.action||'')}</h3>
+ <p><b>原文：</b>${esc(s.quote_original)}</p><p><b>AI要約（原文とは別）：</b>${esc(s.summary_ai||'（なし）')}</p>
+ <p class="kv">媒体：${esc(s.media||'')} ${s.timestamp?'／ 該当時間：'+esc(s.timestamp):''} ${s.url?`／ <a href="${esc(s.url)}" target="_blank" rel="noopener">元発言を開く</a>`:''}<br>予測期間：${esc(s.horizon||'不明')}／価格目標：${s.price_target??'（明示なし）'}／検証状況：${esc(s.verification_status||'未判定')}<br>根拠：${esc(s.rationale||'（記載なし）')}</p>${perfHtml}</div>`;
+ window.scrollTo({top:$('detail').offsetTop-80,behavior:'smooth'}); }
+function renderList(){ const q=$('q').value.trim(), fs=$('fSent').value, fm=$('fMedia').value;
+ const list=all.filter(s=>(!q||(s.quote_original+s.summary_ai).includes(q))&&(!fs||s.sentiment===fs)&&(!fm||s.media===fm));
+ $('list').innerHTML=list.length?list.slice().reverse().map(s=>`<div class="item ${s.sample?'sample':''}" data-id="${esc(s.id)}">${s.sample?'<span class="badge sampleb">サンプル（実データではない）</span>':''}<span class="badge">${esc(s.date)}</span><span class="badge">${esc(s.media||'')}</span><span class="badge">${esc(s.sentiment||'')}／${esc(s.action||'')}</span><span class="badge">${esc(s.verification_status||'')}</span><br>${esc((s.quote_original||'').slice(0,140))}${s.url?` <a href="${esc(s.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">URL</a>`:''} ${user.some(u=>u.id===s.id)?`<button class="subbtn" data-edit="${esc(s.id)}">編集</button><button class="danger" data-del="${esc(s.id)}">削除</button>`:''}</div>`).join(''):'<p class="muted">該当する発言がありません。</p>';
+ document.querySelectorAll('#list .item').forEach(el=>el.addEventListener('click',()=>{ const s=all.find(x=>x.id===el.dataset.id); if(s) showDetail(s) }));
+ document.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation(); editItem(b.dataset.edit)}));
+ document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation(); delItem(b.dataset.del)}));
+}
+['q','fSent','fMedia'].forEach(id=>$(id).addEventListener('input',renderList));
+function renderContradictions(){ const out=detectContradictions(all);
+ $('contradictions').innerHTML=out.length?out.map(c=>`<div class="item"><b>${esc(c.type)}</b> ／ 分類：<span class="badge">${esc(c.label)}</span><p>過去（${esc(c.prev.date)}）：${esc((c.prev.quote_original||'').slice(0,120))} ${c.prev.url?`<a href="${esc(c.prev.url)}" target="_blank" rel="noopener">URL</a>`:''}</p><p>現在（${esc(c.curr.date)}）：${esc((c.curr.quote_original||'').slice(0,120))} ${c.curr.url?`<a href="${esc(c.curr.url)}" target="_blank" rel="noopener">URL</a>`:''}</p></div>`).join(''):'<p class="muted">該当データなし（集計待ち）</p>'; }
+function renderHumor(){ const real=all.filter(s=>!s.sample); const buys=real.filter(s=>/買い場/.test(s.quote_original||'')||s.action==='買い'); const revs=real.filter(s=>s.action==='見通し変更'); const contra=detectContradictions(all);
+ const awards=[];
+ awards.push(['月間関原大賞', real.length?`対象発言 ${real.length}件から集計中（受賞の断定は検証データ確定後に行います）`:'該当データなし（集計待ち）']);
+ awards.push(['買い場連呼アーカイブ', buys.length?buys.map(s=>`${esc(s.date)}：${esc((s.quote_original||'').slice(0,60))}`).join('<br>'):'該当データなし（集計待ち）']);
+ awards.push(['底値で悲観賞', '該当データなし（集計待ち）']);
+ awards.push(['見通し変更アーカイブ', (revs.length||contra.length)?[...revs.map(s=>`${esc(s.date)}：${esc((s.quote_original||'').slice(0,60))}`),...contra.map(c=>`${esc(c.curr.date)}：${esc(c.type)}`)].join('<br>'):'該当データなし（集計待ち）']);
+ $('humor').innerHTML=awards.map(([k,v])=>`<div class="item"><b>${k}</b><br>${v}</div>`).join(''); }
+// form / classifier suggestion
+$('fquote').addEventListener('input',()=>{ const r=classifyText($('fquote').value); $('suggest').textContent=`分類候補：${r.sentiment}／${r.action}（${r.note}）— 候補は自動で反映しますが、保存前に修正できます。`; $('fsent').value=r.sentiment; if([...$('faction').options].some(o=>o.value===r.action)) $('faction').value=r.action; });
+$('form').addEventListener('submit',e=>{ e.preventDefault(); const id=$('fid').value||('U-'+Date.now()); const item={id,date:$('fdate').value,media:$('fmedia').value,url:$('furl').value,timestamp:$('fts').value,quote_original:$('fquote').value,summary_ai:$('fsummary').value,ticker:$('fticker').value||'285A',ticker_name:$('ftickername').value||'キオクシアホールディングス',sentiment:$('fsent').value,action:$('faction').value,horizon:$('fhorizon').value,price_target:$('ftarget').value?Number($('ftarget').value):null,rationale:$('frationale').value,verification_status:$('fver').value,mentions_past:null,correction_type:null,sample:false,judged_result:null,history:[]};
+ const idx=user.findIndex(u=>u.id===id); if(idx>=0){ item.history=[...(user[idx].history||[]),{at:new Date().toISOString(),action:'編集',prev:user[idx]}]; user[idx]=item; logHist('編集',item) } else { user.push(item); logHist('登録',item) }
+ saveUser(); all=[...base,...user].sort((a,b)=>(a.date||'').localeCompare(b.date||'')); e.target.reset(); $('fid').value=''; $('fticker').value='285A'; $('ftickername').value='キオクシアホールディングス'; renderAll(); alert('保存しました（localStorage）'); });
+function editItem(id){ const s=user.find(u=>u.id===id); if(!s) return; $('fid').value=s.id; $('fdate').value=s.date; $('fmedia').value=s.media; $('furl').value=s.url||''; $('fts').value=s.timestamp||''; $('fquote').value=s.quote_original||''; $('fsummary').value=s.summary_ai||''; $('fticker').value=s.ticker||'285A'; $('ftickername').value=s.ticker_name||''; $('fsent').value=s.sentiment; $('faction').value=s.action; $('fhorizon').value=s.horizon||'不明'; $('fver').value=['未判定','判定済み','判定不能'].includes(s.verification_status)?s.verification_status:'未判定'; $('ftarget').value=s.price_target??''; $('frationale').value=s.rationale||''; window.scrollTo({top:$('form').offsetTop-40,behavior:'smooth'}); }
+function delItem(id){ const s=user.find(u=>u.id===id); if(!s||!confirm('削除しますか？')) return; user=user.filter(u=>u.id!==id); saveUser(); logHist('削除',s); all=[...base,...user]; renderAll(); }
+$('clearForm').addEventListener('click',()=>{ $('form').reset(); $('fid').value=''; $('fticker').value='285A'; $('ftickername').value='キオクシアホールディングス' });
+$('exportBtn').addEventListener('click',()=>{ const blob=new Blob([JSON.stringify({statements:user},null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='sekihara-user-statements.json'; a.click(); });
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{ const f=e.target.files[0]; if(!f) return; try{ const j=JSON.parse(await f.text()); const arr=j.statements||j; if(!Array.isArray(arr)) throw 0; user=arr; saveUser(); all=[...base,...user]; renderAll(); alert('インポートしました') }catch{ alert('JSONの形式が不正です') } });
+loadData();
+</script>
+</body>
+</html>
