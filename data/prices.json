@@ -3,7 +3,7 @@
   "ticker_name": "キオクシアホールディングス",
   "source": "Yahoo Finance (query1.finance.yahoo.com chart API, 285A.T)",
   "adjusted": "株式分割調整済み終値（Yahoo Finance adjclose相当）",
-  "updated_at": "2026-12-06T22:54:20+09:00",
+  "updated_at": "2026-12-09T22:38:55+09:00",
   "prices": [
     {
       "date": "2024-12-18",
@@ -1908,6 +1908,18 @@
     {
       "date": "2026-12-04",
       "close": 9743.0
+    },
+    {
+      "date": "2026-12-07",
+      "close": 10140.0
+    },
+    {
+      "date": "2026-12-08",
+      "close": 9942.0
+    },
+    {
+      "date": "2026-12-09",
+      "close": 9377.0
     }
   ]
 }
